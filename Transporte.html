@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Consumo de Diésel (por galones)</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(to bottom right, #eef9f9, #e0f2f1);
+      color: #333;
+      max-width: 520px;
+      margin: 30px auto;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.15);
+    }
+    h2 {
+      text-align: center;
+      color: #004d40;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    button {
+      background: #00796b;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #00695c;
+    }
+    .resultado {
+      background: #e0f2f1;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🚛 Calculadora de Consumo y Costo de Diésel</h2>
+
+  <label for="camion">Selecciona el tipo de camión:</label>
+  <select id="camion" onchange="actualizarCamion()">
+    <option value="">-- Selecciona un camión --</option>
+    <option value="ligero">Camión Ligero (22 km/galón)</option>
+    <option value="mediano">Camión Mediano (16 km/galón)</option>
+    <option value="pesado">Camión Pesado (12 km/galón)</option>
+  </select>
+
+  <label for="distancia">Distancia del viaje (km):</label>
+  <input type="number" id="distancia" placeholder="Ej: 300" min="1">
+
+  <label for="precio">Precio del diésel por galón ($):</label>
+  <input type="number" id="precio" placeholder="Ej: 2.80" step="0.01" min="0.01">
+
+  <label for="idaVuelta">¿Es ida y vuelta?</label>
+  <select id="idaVuelta">
+    <option value="no">No</option>
+    <option value="si">Sí</option>
+  </select>
+
+  <div id="infoCamion" style="margin-top:10px; color:#555; font-style:italic;"></div>
+
+  <button onclick="calcular()">Calcular</button>
+
+  <div class="resultado" id="resultado"></div>
+
+  <script>
+    let rendimiento = 0; // km/galón
+    let reserva = 0;     // porcentaje
+
+    function actualizarCamion() {
+      const camion = document.getElementById('camion').value;
+      const info = document.getElementById('infoCamion');
+
+      switch (camion) {
+        case "ligero":
+          rendimiento = 22; 
+          reserva = 5;     
+          info.innerHTML = "🚚 Camión Ligero: rinde 22 km por galón. Reserva automática del 5%.";
+          break;
+        case "mediano":
+          rendimiento = 16;
+          reserva = 7;
+          info.innerHTML = "🚛 Camión Mediano: rinde 16 km por galón. Reserva automática del 7%.";
+          break;
+        case "pesado":
+          rendimiento = 12;
+          reserva = 10;
+          info.innerHTML = "🚚 Camión Pesado: rinde 12 km por galón. Reserva automática del 10%.";
+          break;
+        default:
+          rendimiento = 0;
+          reserva = 0;
+          info.innerHTML = "";
+      }
+    }
+
+    function calcular() {
+      const distancia = parseFloat(document.getElementById('distancia').value);
+      const precio = parseFloat(document.getElementById('precio').value);
+      const idaVuelta = document.getElementById('idaVuelta').value === "si";
+
+      if (rendimiento === 0) {
+        alert("⚠️ Selecciona un tipo de camión primero.");
+        return;
+      }
+      if (isNaN(distancia) || distancia <= 30 || isNaN(precio) || precio <= 0) {
+        alert("⚠️ Ingresa valores válidos para la distancia y el precio del diésel.");
+        return;
+      }
+
+      const distanciaTotal = idaVuelta ? distancia * 2 : distancia;
+      const galones = distanciaTotal / rendimiento;
+      const galonesTotales = galones * (1 + reserva / 100);
+      const costoTotal = galonesTotales * precio;
+      const costoPorKm = costoTotal / distanciaTotal;
+
+      const resultadoDiv = document.getElementById('resultado');
+      resultadoDiv.style.display = "block";
+      resultadoDiv.innerHTML = `
+        <h3>📊 Resultados del cálculo:</h3>
+        <p><b>Tipo de camión:</b> ${document.getElementById('camion').options[document.getElementById('camion').selectedIndex].text}</p>
+        <p><b>Distancia total:</b> ${distanciaTotal.toFixed(2)} km</p>
+        <p><b>Galones estimados (sin reserva):</b> ${galones.toFixed(2)} gal</p>
+        <p><b>Galones con reserva (${reserva}%):</b> ${galonesTotales.toFixed(2)} gal</p>
+        <p><b>Costo total estimado:</b> $${costoTotal.toFixed(2)}</p>
+        <p><b>Costo por km:</b> $${costoPorKm.toFixed(3)}</p>
+      `;
+    }
+  </script>
+</body>
+</html>
